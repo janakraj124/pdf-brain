@@ -1428,7 +1428,7 @@ def universal_answer(
             return "❌ GEMINI_API_KEY .env मा छैन।"
 
         client = genai.Client(api_key=api_key)
-        MODEL = model or "gemini-2.5-flash-lite"
+        MODEL = model or "gemini-3.5-flash-lite"
 
         # ✅ Auto language detection
         if not target_lang:
@@ -4489,10 +4489,9 @@ with tab4:
             try:
                 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
                 chat = client.chats.create(
-                    model="gemini-2.5-flash-lite",
+                    model="gemini-3.5-flash-lite",
                     config=types.GenerateContentConfig(
                         tools=AGENT_TOOLS_V2,
-                        temperature=0.1,
                     ),
                 )
 
@@ -4662,10 +4661,9 @@ with tab4:
             try:
                 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
                 chat = client.chats.create(
-                    model="gemini-2.5-flash-lite",
+                    model="gemini-3.5-flash-lite",
                     config=types.GenerateContentConfig(
                         tools=AGENT_TOOLS_V2,
-                        temperature=0.1,
                     ),
                 )
 
