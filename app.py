@@ -282,149 +282,88 @@ st.markdown(
 
 
 # ============================================================
-# Global CSS (Powerful Messenger Animation — FIXED)
+# Global CSS (Powerful Animation — All Tabs + Sidebar + Header)
 # ============================================================
 st.markdown(
     """
 <style>
+    /* ============================================================ */
+    /* 🔧 BASE                                                       */
+    /* ============================================================ */
     #MainMenu { visibility: hidden; }
     footer { visibility: hidden; }
     .main .block-container { padding-top: 1rem !important; padding-bottom: 2rem !important; max-width: 1400px !important; }
 
-    [data-testid="stSidebar"] { width: 380px !important; background: #ffffff; border-right: 1px solid #e8ecf1; }
-    [data-testid="stSidebar"] .block-container { padding-top: 1rem !important; padding-bottom: 1rem !important; }
-
-    /* ---------- User Profile Card ---------- */
-    .user-profile-card { display: flex; align-items: center; gap: 12px; padding: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; color: white; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4); transition: all 0.3s ease; }
-    .user-profile-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6); }
-    .user-avatar { font-size: 2em; background: rgba(255,255,255,0.2); padding: 8px; border-radius: 50%; }
-    .user-info h4 { margin: 0; font-size: 1.1em; font-weight: 700; }
-    .user-info p { margin: 0; font-size: 0.8em; opacity: 0.9; }
-
     /* ============================================================ */
-    /* 💬 MESSENGER ICON — Stable & Animated (Key-based selector)   */
+    /* 🎬 GLOBAL ANIMATIONS                                          */
     /* ============================================================ */
-    @keyframes messenger-pulse {
-        0%   { box-shadow: 0 0 0 0 rgba(0, 132, 255, 0.7), 0 4px 18px rgba(0,132,255,0.55); }
-        50%  { box-shadow: 0 0 0 14px rgba(0, 132, 255, 0), 0 4px 18px rgba(0,132,255,0.55); }
-        100% { box-shadow: 0 0 0 0 rgba(0, 132, 255, 0.7), 0 4px 18px rgba(0,132,255,0.55); }
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to   { opacity: 1; }
     }
-
-    /* Target sidebar button that contains 💬 emoji */
-    div[data-testid="stSidebar"] button:has(p:contains("💬")) {
-        background: linear-gradient(135deg, #0084ff 0%, #00c6ff 100%) !important;
-        color: white !important;
-        font-size: 26px !important;
-        border-radius: 50% !important;
-        width: 58px !important;
-        height: 58px !important;
-        min-height: 58px !important;
-        border: 3px solid #ffffff !important;
-        box-shadow: 0 4px 18px rgba(0, 132, 255, 0.55) !important;
-        padding: 0 !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        transition: all 0.25s ease !important;
-        animation: messenger-pulse 2.2s infinite ease-in-out !important;
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to   { opacity: 1; transform: translateY(0); }
     }
-    div[data-testid="stSidebar"] button:has(p:contains("💬")):hover {
-        transform: scale(1.12) rotate(-6deg) !important;
-        box-shadow: 0 8px 28px rgba(0, 132, 255, 0.85) !important;
-        animation: none !important;
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-20px); }
+        to   { opacity: 1; transform: translateX(0); }
     }
-
-    /* ---------- Notification Badge ---------- */
-    .messenger-icon-wrap { position: relative; display: inline-block; width: 100%; text-align: right; padding-right: 8px; margin-bottom: 8px; }
-    .messenger-badge {
-        position: absolute; top: -6px; right: 6px;
-        background: #ff3b30; color: white;
-        border-radius: 999px; padding: 3px 8px;
-        font-size: 12px; font-weight: 800;
-        border: 2px solid white;
-        box-shadow: 0 2px 8px rgba(255, 59, 48, 0.55);
-        animation: badge-bounce 1.4s infinite ease-in-out;
-        z-index: 999; pointer-events: none;
+    @keyframes slideInRight {
+        from { opacity: 0; transform: translateX(20px); }
+        to   { opacity: 1; transform: translateX(0); }
     }
-    @keyframes badge-bounce {
-        0%, 100% { transform: scale(1); }
-        50%      { transform: scale(1.18); }
+    @keyframes bounceIn {
+        0%   { transform: scale(0.8); opacity: 0; }
+        60%  { transform: scale(1.08); opacity: 1; }
+        100% { transform: scale(1); }
+    }
+    @keyframes pulseGlow {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(102,126,234,0.4); }
+        50%      { box-shadow: 0 0 0 10px rgba(102,126,234,0); }
+    }
+    @keyframes shimmer {
+        0%   { left: -100%; }
+        100% { left: 100%; }
+    }
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50%      { transform: translateY(-4px); }
+    }
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to   { transform: rotate(360deg); }
     }
 
     /* ============================================================ */
-    /* 💬 MESSENGER DIALOG — Header, Bubbles, Typing                */
+    /* 🎬 HEADER ANIMATION                                           */
     /* ============================================================ */
-    .messenger-header {
-        display: flex; align-items: center; gap: 10px;
-        padding: 10px 12px; border-bottom: 1px solid #e8ecf1;
-        background: #ffffff; border-radius: 12px 12px 0 0;
+    header[data-testid="stHeader"] {
+        animation: slideInDown 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        background: rgba(255,255,255,0.7) !important;
+        border-bottom: 1px solid rgba(102,126,234,0.15) !important;
     }
-    .msg-bubble {
-        max-width: 82%; padding: 9px 14px; border-radius: 18px;
-        font-size: 0.9em; line-height: 1.45; margin-bottom: 8px;
-        word-wrap: break-word; position: relative;
-        animation: msg-pop 0.18s ease-out;
-    }
-    @keyframes msg-pop {
-        from { transform: translateY(4px); opacity: 0; }
-        to   { transform: translateY(0); opacity: 1; }
-    }
-    .msg-user { align-self: flex-end; background: linear-gradient(135deg, #0084ff, #0073e6); color: white; border-bottom-right-radius: 4px; margin-left: auto; }
-    .msg-ai   { align-self: flex-start; background: #f0f2f5; color: #050505; border-bottom-left-radius: 4px; margin-right: auto; }
-
-    .typing-indicator {
-        display: inline-flex; gap: 4px; padding: 10px 14px;
-        background: #f0f2f5; border-radius: 18px;
-        border-bottom-left-radius: 4px; width: fit-content;
-        align-items: center; margin-right: auto;
-    }
-    .typing-indicator span {
-        width: 7px; height: 7px; background: #90949c;
-        border-radius: 50%; animation: typing-blink 1.4s infinite ease-in-out both;
-    }
-    .typing-indicator span:nth-child(2) { animation-delay: 0.18s; }
-    .typing-indicator span:nth-child(3) { animation-delay: 0.36s; }
-    @keyframes typing-blink {
-        0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
-        40%           { transform: scale(1);   opacity: 1; }
+    @keyframes slideInDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* ---------- Avatar with online dot ---------- */
-    .avatar-circle {
-        position: relative; width: 38px; height: 38px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #0084ff, #0073e6);
-        display: flex; align-items: center; justify-content: center;
-        color: white; font-weight: 700; font-size: 16px; flex-shrink: 0;
-    }
-    .avatar-circle .online-dot {
-        position: absolute; bottom: 0; right: 0;
-        width: 11px; height: 11px; background: #31a24c;
-        border: 2px solid white; border-radius: 50%;
+    /* ============================================================ */
+    /* 🎬 FOOTER ANIMATION                                            */
+    /* ============================================================ */
+    footer {
+        animation: fadeIn 0.8s ease-out;
+        background: linear-gradient(135deg, #f8f9fa, #ffffff);
+        border-top: 1px solid rgba(102,126,234,0.1);
     }
 
-    /* ---------- Tabs ---------- */
-    .stTabs [data-baseweb="tab-list"] { gap: 8px; background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); padding: 8px; border-radius: 14px; border: 1px solid #e8ecf1; box-shadow: 0 2px 10px rgba(0,0,0,0.04); margin-bottom: 20px; }
-    .stTabs [data-baseweb="tab"] { height: 44px; padding: 0 20px; background: transparent; border-radius: 10px; font-weight: 600; font-size: 0.95rem; color: #555; border: none; transition: all 0.2s ease; }
-    .stTabs [aria-selected="true"] { background: linear-gradient(135deg, #0084ff 0%, #0073e6 100%) !important; color: white !important; }
-
-    /* ---------- Misc UI ---------- */
-    .empty-state { text-align: center; padding: 40px 20px; color: #888; }
-    .empty-state .icon { font-size: 4em; margin-bottom: 15px; }
-    .empty-state h3 { font-size: 1.3em; color: #333; margin-bottom: 8px; font-weight: 600; }
-    .empty-state p { font-size: 0.95em; color: #777; }
-    .chat-q-box { background: #f7f7f8; padding: 16px 20px; border-radius: 12px; border: 1px solid #e8ecf1; margin: 15px 0 10px 0; font-weight: 500; }
-    .chat-a-box { background: white; padding: 20px; border-radius: 12px; border: 1px solid #e8ecf1; margin: 10px 0; line-height: 1.7; white-space: pre-wrap; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
-
-    @media (max-width: 768px) {
-        [data-testid="stSidebar"] { width: 100% !important; }
-        .main .block-container { padding-left: 1rem !important; padding-right: 1rem !important; }
-    }
-    
-        /* ============================================================ */
-    /* 🎨 SIDEBAR — PREMIUM GLASSMORPHISM STYLE                     */
+    /* ============================================================ */
+    /* 🎬 SIDEBAR ANIMATION                                          */
     /* ============================================================ */
     [data-testid="stSidebar"] {
+        width: 380px !important;
         background: linear-gradient(180deg, #f5f7ff 0%, #eef2fc 50%, #e8edfa 100%) !important;
         border-right: 2px solid rgba(102, 126, 234, 0.15) !important;
         box-shadow: 2px 0 20px rgba(102, 126, 234, 0.08);
@@ -432,450 +371,57 @@ st.markdown(
         overflow: auto;
         min-width: 280px;
         max-width: 520px;
+        animation: slideInLeft 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
     [data-testid="stSidebar"] .block-container {
         padding: 12px 14px 16px 14px !important;
+        animation: fadeIn 0.6s ease-out;
     }
     [data-testid="stSidebar"] hr {
         margin: 10px 0 !important;
         border: none !important;
         height: 1px !important;
         background: linear-gradient(90deg, transparent, #d0d8f0, transparent) !important;
+        animation: fadeIn 0.8s ease-out;
     }
 
-    /* ---- 🔷 PROFILE CARD ---- */
-    .ds-profile {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 14px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 60%, #8b5cf6 100%);
-        border-radius: 16px;
-        color: white;
-        margin-bottom: 12px;
-        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.35), inset 0 1px 0 rgba(255,255,255,0.2);
-        position: relative;
-        overflow: hidden;
-        transition: transform 0.3s ease;
-    }
-    .ds-profile::before {
-        content: '';
-        position: absolute;
-        top: -50%; right: -30%;
-        width: 140px; height: 140px;
-        background: radial-gradient(circle, rgba(255,255,255,0.15), transparent 70%);
-        border-radius: 50%;
-    }
-    .ds-profile::after {
-        content: '';
-        position: absolute;
-        bottom: -40%; left: -20%;
-        width: 100px; height: 100px;
-        background: radial-gradient(circle, rgba(255,255,255,0.1), transparent 70%);
-        border-radius: 50%;
-    }
-    .ds-profile:hover { transform: translateY(-2px); }
-    .ds-avatar-wrap {
-        position: relative;
-        flex-shrink: 0;
-        z-index: 1;
-    }
-    .ds-avatar-wrap .online-dot {
-        position: absolute;
-        bottom: 0; right: 0;
-        width: 13px; height: 13px;
-        background: #31a24c;
-        border: 2.5px solid white;
-        border-radius: 50%;
-        box-shadow: 0 0 0 3px rgba(49,162,76,0.2);
-        animation: online-pulse 2s infinite;
-    }
-    @keyframes online-pulse {
-        0%, 100% { box-shadow: 0 0 0 3px rgba(49,162,76,0.2); }
-        50% { box-shadow: 0 0 0 6px rgba(49,162,76,0.05); }
-    }
-    .ds-avatar-img, .ds-avatar-initials {
-        width: 46px; height: 46px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 2.5px solid rgba(255,255,255,0.6);
-        flex-shrink: 0;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-    }
-    .ds-avatar-initials {
-        background: linear-gradient(135deg, #5a6fd8, #6a4a9c);
-        color: white;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 17px; font-weight: 800;
-        letter-spacing: 0.5px;
-    }
-    .ds-info { flex-grow: 1; overflow: hidden; z-index: 1; }
-    .ds-info h4 {
-        margin: 0; font-size: 1em; font-weight: 700;
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        text-shadow: 0 1px 2px rgba(0,0,0,0.15);
-    }
-    .ds-info p {
-        margin: 4px 0 0 0; font-size: 0.72em; opacity: 0.95;
-        display: flex; align-items: center; gap: 6px;
-    }
-    .ds-role-badge {
-        background: rgba(255,255,255,0.28);
-        padding: 2px 8px; border-radius: 10px;
-        font-size: 0.62em; font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.8px;
-        backdrop-filter: blur(4px);
+    /* ============================================================ */
+    /* 🎬 MAIN CONTENT ANIMATION                                     */
+    /* ============================================================ */
+    .main .block-container {
+        animation: fadeIn 0.5s ease-out;
     }
 
-    /* ---- 📑 SECTION HEADERS ---- */
-    .ds-section {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 4px;
-        margin: 12px 0 6px 0;
-        font-size: 0.7em;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 1.5px;
-        color: #5a6a8a;
-        border-bottom: 1px solid #e1e6f0;
-    }
-    .ds-section .ds-badge {
-        background: linear-gradient(135deg, #667eea, #764ba2);
-        color: white;
-        padding: 2px 8px;
-        border-radius: 10px;
-        font-size: 0.85em;
-        margin-left: auto;
-        box-shadow: 0 2px 6px rgba(102,126,234,0.4);
-    }
-
-    /* ---- 🧠 MEMORY HEADER ---- */
-    .memory-header {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 14px;
+    /* ============================================================ */
+    /* 👤 USER PROFILE CARD                                          */
+    /* ============================================================ */
+    .user-profile-card {
+        display: flex; align-items: center; gap: 12px;
+        padding: 15px;
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         border-radius: 12px;
         color: white;
-        font-weight: 700;
-        font-size: 0.85em;
-        margin-bottom: 8px;
-        box-shadow: 0 4px 14px rgba(102, 126, 234, 0.4);
-        position: relative;
-        overflow: hidden;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        transition: all 0.3s ease;
+        animation: slideInLeft 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
-    .memory-header::after {
-        content: '';
-        position: absolute;
-        top: 0; left: -100%;
-        width: 100%; height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-        animation: shimmer 3s infinite;
+    .user-profile-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
     }
-    @keyframes shimmer {
-        0% { left: -100%; }
-        100% { left: 100%; }
+    .user-avatar {
+        font-size: 2em;
+        background: rgba(255,255,255,0.2);
+        padding: 8px;
+        border-radius: 50%;
+        animation: float 3s ease-in-out infinite;
     }
-    .memory-header .count {
-        background: rgba(255,255,255,0.3);
-        padding: 2px 9px;
-        border-radius: 10px;
-        font-size: 0.8em;
-        margin-left: auto;
-        font-weight: 800;
-        backdrop-filter: blur(4px);
-    }
+    .user-info h4 { margin: 0; font-size: 1.1em; font-weight: 700; }
+    .user-info p { margin: 0; font-size: 0.8em; opacity: 0.9; }
 
-    /* ---- 📌 MEMORY ITEMS ---- */
-    .memory-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 9px;
-        padding: 10px 12px;
-        background: white;
-        border-radius: 11px;
-        margin-bottom: 6px;
-        border: 1.5px solid #e8ecf4;
-        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-        font-size: 0.78em;
-        line-height: 1.4;
-        color: #2c3e50;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-        position: relative;
-        overflow: hidden;
-    }
-    .memory-item::before {
-        content: '';
-        position: absolute;
-        left: 0; top: 0; bottom: 0;
-        width: 3px;
-        background: linear-gradient(180deg, #667eea, #764ba2);
-        opacity: 0;
-        transition: opacity 0.2s;
-    }
-    .memory-item:hover {
-        background: linear-gradient(135deg, #f8faff, #f0f4ff);
-        border-color: #667eea;
-        transform: translateX(3px);
-        box-shadow: 0 4px 14px rgba(102, 126, 234, 0.18);
-    }
-    .memory-item:hover::before { opacity: 1; }
-    .memory-item .m-icon {
-        font-size: 1.15em;
-        flex-shrink: 0;
-        margin-top: 1px;
-    }
-    .memory-item .m-text { flex-grow: 1; word-break: break-word; font-weight: 500; }
-    .memory-item .m-type {
-        font-size: 0.7em;
-        color: #8892b0;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-top: 4px;
-        display: block;
-        font-weight: 700;
-    }
-    .memory-empty {
-        text-align: center;
-        padding: 20px 12px;
-        color: #8892b0;
-        font-size: 0.82em;
-        font-style: italic;
-        background: linear-gradient(135deg, #f8faff, #f0f4ff);
-        border-radius: 10px;
-        border: 1px dashed #d0d8f0;
-    }
-
-    /* ---- 📚 HISTORY TABS ---- */
-    [data-testid="stSidebar"] .stTabs [data-baseweb="tab-list"] {
-        gap: 3px;
-        background: linear-gradient(135deg, #eef2fc, #e5ebf8);
-        padding: 4px;
-        border-radius: 10px;
-        margin-bottom: 8px;
-        box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
-    }
-    [data-testid="stSidebar"] .stTabs [data-baseweb="tab"] {
-        height: 36px;
-        padding: 0 10px;
-        font-size: 0.9em;
-        border-radius: 7px;
-        font-weight: 600;
-        transition: all 0.2s ease;
-    }
-    [data-testid="stSidebar"] .stTabs [data-baseweb="tab"]:hover {
-        background: rgba(102, 126, 234, 0.1);
-    }
-    [data-testid="stSidebar"] .stTabs [aria-selected="true"] {
-        background: linear-gradient(135deg, #667eea, #764ba2) !important;
-        color: white !important;
-        box-shadow: 0 3px 10px rgba(102,126,234,0.4);
-    }
-
-    /* ---- 🎯 HISTORY ITEMS ---- */
-    .ds-history-item {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 9px 12px;
-        background: white;
-        border-radius: 9px;
-        margin-bottom: 5px;
-        border: 1.5px solid #e8ecf4;
-        font-size: 0.8em;
-        color: #2c3e50;
-        transition: all 0.2s ease;
-        cursor: pointer;
-        font-weight: 500;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-    }
-    .ds-history-item:hover {
-        background: linear-gradient(135deg, #f8faff, #f0f4ff);
-        border-color: #667eea;
-        transform: translateX(3px);
-        box-shadow: 0 3px 10px rgba(102,126,234,0.15);
-    }
-    .ds-history-item .ds-h-icon { flex-shrink: 0; font-size: 1.1em; }
-    .ds-history-item .ds-h-text {
-        flex-grow: 1;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-    .ds-empty {
-        text-align: center;
-        padding: 16px 10px;
-        color: #8892b0;
-        font-size: 0.8em;
-        font-style: italic;
-        background: linear-gradient(135deg, #f8faff, #f0f4ff);
-        border-radius: 9px;
-        border: 1px dashed #d0d8f0;
-    }
-
-    /* ---- 🔍 SEARCH BAR ---- */
-    [data-testid="stSidebar"] .stTextInput input {
-        background: white !important;
-        border: 1.5px solid #e1e6f0 !important;
-        border-radius: 10px !important;
-        padding: 9px 14px !important;
-        font-size: 0.85em !important;
-        transition: all 0.25s ease !important;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.04) !important;
-    }
-    [data-testid="stSidebar"] .stTextInput input:focus {
-        border-color: #667eea !important;
-        box-shadow: 0 0 0 4px rgba(102,126,234,0.15) !important;
-        background: #fafbff !important;
-    }
-
-    /* ---- 🎨 BUTTONS ---- */
-    [data-testid="stSidebar"] .stButton > button {
-        border-radius: 9px;
-        font-weight: 600;
-        transition: all 0.25s ease;
-        border: 1.5px solid #e1e6f0;
-        background: white;
-    }
-    [data-testid="stSidebar"] .stButton > button:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 4px 14px rgba(102,126,234,0.2);
-        border-color: #667eea;
-        background: linear-gradient(135deg, #f8faff, #f0f4ff);
-    }
-    [data-testid="stSidebar"] .stButton > button[kind="primary"] {
-        background: linear-gradient(135deg, #667eea, #764ba2);
-        color: white;
-        border: none;
-        box-shadow: 0 3px 12px rgba(102,126,234,0.4);
-    }
-
-    /* ---- 💬 MESSENGER ICON ---- */
-    div[data-testid="stSidebar"] button[kind="secondary"]:has(p:contains("💬")) {
-        background: linear-gradient(135deg, #0084ff, #00c6ff) !important;
-        color: white !important;
-        font-size: 24px !important;
-        border-radius: 50% !important;
-        width: 52px !important;
-        height: 52px !important;
-        min-height: 52px !important;
-        border: 3px solid white !important;
-        box-shadow: 0 6px 20px rgba(0, 132, 255, 0.5) !important;
-        padding: 0 !important;
-        margin: 6px auto !important;
-        display: block !important;
-        animation: messenger-pulse 2.2s infinite ease-in-out !important;
-        transition: all 0.3s ease !important;
-    }
-    div[data-testid="stSidebar"] button[kind="secondary"]:has(p:contains("💬")):hover {
-        transform: scale(1.12) rotate(-6deg) !important;
-        box-shadow: 0 10px 28px rgba(0, 132, 255, 0.7) !important;
-        animation: none !important;
-    }
-    @keyframes messenger-pulse {
-        0%, 100% { box-shadow: 0 6px 20px rgba(0,132,255,0.5), 0 0 0 0 rgba(0,132,255,0.5); }
-        50% { box-shadow: 0 6px 20px rgba(0,132,255,0.5), 0 0 0 14px rgba(0,132,255,0); }
-    }
-
-    /* ---- 🏷️ BADGE ---- */
-    .messenger-icon-wrap {
-        position: relative;
-        display: inline-block;
-        width: 100%;
-        text-align: center;
-        margin-bottom: 8px;
-    }
-    .messenger-badge {
-        position: absolute;
-        top: -2px;
-        right: calc(50% - 32px);
-        background: linear-gradient(135deg, #ff3b30, #ff6b6b);
-        color: white;
-        border-radius: 999px;
-        padding: 3px 9px;
-        font-size: 11px;
-        font-weight: 800;
-        border: 2px solid white;
-        box-shadow: 0 3px 10px rgba(255, 59, 48, 0.5);
-        animation: badge-bounce 1.4s infinite ease-in-out;
-        z-index: 999;
-        pointer-events: none;
-    }
-    @keyframes badge-bounce {
-        0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.18); }
-    }
-
-    /* ---- 🎯 FOOTER ---- */
-    .ds-footer {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-        padding: 12px 14px;
-        background: linear-gradient(135deg, #ffffff, #f8faff);
-        border-radius: 12px;
-        border: 1.5px solid #e1e6f0;
-        margin-top: 10px;
-        text-align: center;
-        box-shadow: 0 2px 8px rgba(102,126,234,0.08);
-    }
-    .ds-footer .ds-version {
-        font-size: 0.85em;
-        font-weight: 800;
-        background: linear-gradient(135deg, #667eea, #764ba2);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-    }
-    .ds-footer .ds-links {
-        display: flex;
-        justify-content: center;
-        gap: 14px;
-        font-size: 0.7em;
-    }
-    .ds-footer .ds-links a {
-        color: #8892b0;
-        text-decoration: none;
-        transition: all 0.2s ease;
-        font-weight: 600;
-    }
-    .ds-footer .ds-links a:hover {
-        color: #667eea;
-        transform: translateY(-1px);
-    }
-
-    /* ---- ⚙️ EXPANDERS ---- */
-    [data-testid="stSidebar"] .streamlit-expanderHeader {
-        font-size: 0.82em !important;
-        font-weight: 700 !important;
-        background: white !important;
-        border-radius: 10px !important;
-        padding: 8px 12px !important;
-        border: 1.5px solid #e1e6f0 !important;
-        transition: all 0.2s ease !important;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.03) !important;
-    }
-    [data-testid="stSidebar"] .streamlit-expanderHeader:hover {
-        background: linear-gradient(135deg, #f8faff, #f0f4ff) !important;
-        border-color: #667eea !important;
-    }
-    [data-testid="stSidebar"] details[open] .streamlit-expanderHeader {
-        background: linear-gradient(135deg, #f0f4ff, #e8edfa) !important;
-        border-color: #667eea !important;
-        color: #667eea !important;
-    }
-
-    /* ---- 📱 RESPONSIVE ---- */
-    @media (max-width: 768px) {
-        [data-testid="stSidebar"] { min-width: 100% !important; max-width: 100% !important; }
-    }
-    
     /* ============================================================ */
-    /* 👤 FACEBOOK-STYLE PROFILE CARD                               */
+    /* 👤 FACEBOOK-STYLE PROFILE CARD                                */
     /* ============================================================ */
     .fb-profile-card {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 60%, #8b5cf6 100%);
@@ -886,6 +432,12 @@ st.markdown(
         box-shadow: 0 8px 24px rgba(102, 126, 234, 0.35), inset 0 1px 0 rgba(255,255,255,0.2);
         position: relative;
         overflow: hidden;
+        animation: slideInLeft 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .fb-profile-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 32px rgba(102, 126, 234, 0.5);
     }
     .fb-profile-card::before {
         content: '';
@@ -894,6 +446,7 @@ st.markdown(
         width: 140px; height: 140px;
         background: radial-gradient(circle, rgba(255,255,255,0.15), transparent 70%);
         border-radius: 50%;
+        animation: float 4s ease-in-out infinite;
     }
     .fb-profile-card .fb-row {
         display: flex;
@@ -918,7 +471,7 @@ st.markdown(
     }
     @keyframes fb-online-pulse {
         0%, 100% { box-shadow: 0 0 0 3px rgba(49,162,76,0.25); }
-        50% { box-shadow: 0 0 0 7px rgba(49,162,76,0.05); }
+        50%      { box-shadow: 0 0 0 7px rgba(49,162,76,0.05); }
     }
     .fb-avatar-img, .fb-avatar-initials {
         width: 50px; height: 50px;
@@ -958,42 +511,575 @@ st.markdown(
         text-transform: uppercase;
         letter-spacing: 0.8px;
     }
-    .fb-profile-card .fb-logout-btn {
-        position: absolute;
-        top: 10px; right: 10px;
-        background: rgba(255,255,255,0.2);
-        border: 1.5px solid rgba(255,255,255,0.35);
-        border-radius: 8px;
-        padding: 4px 8px;
-        font-size: 0.8em;
-        cursor: pointer;
-        transition: all 0.2s;
-        text-decoration: none;
-        color: white;
-        z-index: 2;
+
+    /* ============================================================ */
+    /* 💬 MESSENGER ICON (Sidebar)                                   */
+    /* ============================================================ */
+    @keyframes messenger-pulse {
+        0%, 100% { box-shadow: 0 6px 20px rgba(0,132,255,0.5), 0 0 0 0 rgba(0,132,255,0.5); }
+        50%      { box-shadow: 0 6px 20px rgba(0,132,255,0.5), 0 0 0 14px rgba(0,132,255,0); }
     }
-    .fb-profile-card .fb-logout-btn:hover {
-        background: rgba(255,59,48,0.8);
-        border-color: #ff3b30;
-        transform: scale(1.05);
+    div[data-testid="stSidebar"] button[kind="secondary"]:has(p:contains("💬")) {
+        background: linear-gradient(135deg, #0084ff, #00c6ff) !important;
+        color: white !important;
+        font-size: 24px !important;
+        border-radius: 50% !important;
+        width: 52px !important;
+        height: 52px !important;
+        min-height: 52px !important;
+        border: 3px solid white !important;
+        box-shadow: 0 6px 20px rgba(0, 132, 255, 0.5) !important;
+        padding: 0 !important;
+        margin: 6px auto !important;
+        display: block !important;
+        animation: messenger-pulse 2.2s infinite ease-in-out !important;
+        transition: all 0.3s ease !important;
     }
-    .fb-avatar-hint {
+    div[data-testid="stSidebar"] button[kind="secondary"]:has(p:contains("💬")):hover {
+        transform: scale(1.12) rotate(-6deg) !important;
+        box-shadow: 0 10px 28px rgba(0, 132, 255, 0.7) !important;
+        animation: none !important;
+    }
+    .messenger-icon-wrap {
+        position: relative;
+        display: inline-block;
+        width: 100%;
+        text-align: center;
+        margin-bottom: 8px;
+        animation: fadeIn 0.6s ease-out;
+    }
+    .messenger-badge {
         position: absolute;
-        bottom: -2px; left: 50%;
-        transform: translateX(-50%);
-        background: rgba(0,0,0,0.5);
+        top: -2px;
+        right: calc(50% - 32px);
+        background: linear-gradient(135deg, #ff3b30, #ff6b6b);
         color: white;
-        padding: 1px 6px;
-        border-radius: 6px;
-        font-size: 0.55em;
-        font-weight: 700;
-        white-space: nowrap;
-        opacity: 0;
-        transition: opacity 0.2s;
+        border-radius: 999px;
+        padding: 3px 9px;
+        font-size: 11px;
+        font-weight: 800;
+        border: 2px solid white;
+        box-shadow: 0 3px 10px rgba(255, 59, 48, 0.5);
+        animation: badge-bounce 1.4s infinite ease-in-out;
+        z-index: 999;
         pointer-events: none;
     }
-    .fb-avatar-wrap:hover .fb-avatar-hint {
-        opacity: 1;
+    @keyframes badge-bounce {
+        0%, 100% { transform: scale(1); }
+        50%      { transform: scale(1.18); }
+    }
+
+    /* ============================================================ */
+    /* 📑 SECTION HEADERS                                            */
+    /* ============================================================ */
+    .ds-section {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 4px;
+        margin: 12px 0 6px 0;
+        font-size: 0.7em;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: #5a6a8a;
+        border-bottom: 1px solid #e1e6f0;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    /* ============================================================ */
+    /* 🧠 MEMORY HEADER                                              */
+    /* ============================================================ */
+    .memory-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        color: white;
+        font-weight: 700;
+        font-size: 0.85em;
+        margin-bottom: 8px;
+        box-shadow: 0 4px 14px rgba(102, 126, 234, 0.4);
+        position: relative;
+        overflow: hidden;
+        animation: slideInLeft 0.5s ease-out;
+    }
+    .memory-header::after {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        animation: shimmer 3s infinite;
+    }
+    .memory-header .count {
+        background: rgba(255,255,255,0.3);
+        padding: 2px 9px;
+        border-radius: 10px;
+        font-size: 0.8em;
+        margin-left: auto;
+        font-weight: 800;
+    }
+
+    /* ============================================================ */
+    /* 📌 MEMORY ITEMS                                               */
+    /* ============================================================ */
+    .memory-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 10px 12px;
+        background: white;
+        border-radius: 11px;
+        margin-bottom: 6px;
+        border: 1.5px solid #e8ecf4;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        font-size: 0.78em;
+        line-height: 1.4;
+        color: #2c3e50;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        position: relative;
+        overflow: hidden;
+        animation: slideInLeft 0.4s ease-out;
+    }
+    .memory-item:hover {
+        background: linear-gradient(135deg, #f8faff, #f0f4ff);
+        border-color: #667eea;
+        transform: translateX(3px);
+        box-shadow: 0 4px 14px rgba(102, 126, 234, 0.18);
+    }
+    .memory-empty {
+        text-align: center;
+        padding: 20px 12px;
+        color: #8892b0;
+        font-size: 0.82em;
+        font-style: italic;
+        background: linear-gradient(135deg, #f8faff, #f0f4ff);
+        border-radius: 10px;
+        border: 1px dashed #d0d8f0;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    /* ============================================================ */
+    /* 📚 HISTORY TABS (Sidebar)                                     */
+    /* ============================================================ */
+    [data-testid="stSidebar"] .stTabs [data-baseweb="tab-list"] {
+        gap: 3px;
+        background: linear-gradient(135deg, #eef2fc, #e5ebf8);
+        padding: 4px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-testid="stSidebar"] .stTabs [data-baseweb="tab"] {
+        height: 36px;
+        padding: 0 10px;
+        font-size: 0.9em;
+        border-radius: 7px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+    [data-testid="stSidebar"] .stTabs [data-baseweb="tab"]:hover {
+        background: rgba(102, 126, 234, 0.1);
+    }
+    [data-testid="stSidebar"] .stTabs [aria-selected="true"] {
+        background: linear-gradient(135deg, #667eea, #764ba2) !important;
+        color: white !important;
+        box-shadow: 0 3px 10px rgba(102,126,234,0.4);
+    }
+
+    /* ============================================================ */
+    /* 🎯 HISTORY ITEMS                                              */
+    /* ============================================================ */
+    .ds-history-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 12px;
+        background: white;
+        border-radius: 9px;
+        margin-bottom: 5px;
+        border: 1.5px solid #e8ecf4;
+        font-size: 0.8em;
+        color: #2c3e50;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        font-weight: 500;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+        animation: slideInLeft 0.4s ease-out;
+    }
+    .ds-history-item:hover {
+        background: linear-gradient(135deg, #f8faff, #f0f4ff);
+        border-color: #667eea;
+        transform: translateX(3px);
+        box-shadow: 0 3px 10px rgba(102,126,234,0.15);
+    }
+    .ds-empty {
+        text-align: center;
+        padding: 16px 10px;
+        color: #8892b0;
+        font-size: 0.8em;
+        font-style: italic;
+        background: linear-gradient(135deg, #f8faff, #f0f4ff);
+        border-radius: 9px;
+        border: 1px dashed #d0d8f0;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    /* ============================================================ */
+    /* 🔍 SEARCH BAR                                                 */
+    /* ============================================================ */
+    [data-testid="stSidebar"] .stTextInput input {
+        background: white !important;
+        border: 1.5px solid #e1e6f0 !important;
+        border-radius: 10px !important;
+        padding: 9px 14px !important;
+        font-size: 0.85em !important;
+        transition: all 0.25s ease !important;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.04) !important;
+    }
+    [data-testid="stSidebar"] .stTextInput input:focus {
+        border-color: #667eea !important;
+        box-shadow: 0 0 0 4px rgba(102,126,234,0.15) !important;
+        background: #fafbff !important;
+        animation: inputGlow 1.5s ease-in-out infinite;
+    }
+
+    /* ============================================================ */
+    /* 🎨 SIDEBAR BUTTONS                                            */
+    /* ============================================================ */
+    [data-testid="stSidebar"] .stButton > button {
+        border-radius: 9px;
+        font-weight: 600;
+        transition: all 0.25s ease;
+        border: 1.5px solid #e1e6f0;
+        background: white;
+    }
+    [data-testid="stSidebar"] .stButton > button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(102,126,234,0.2);
+        border-color: #667eea;
+        background: linear-gradient(135deg, #f8faff, #f0f4ff);
+    }
+    [data-testid="stSidebar"] .stButton > button[kind="primary"] {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        box-shadow: 0 3px 12px rgba(102,126,234,0.4);
+    }
+
+    /* ============================================================ */
+    /* 🎯 SIDEBAR FOOTER                                             */
+    /* ============================================================ */
+    .ds-footer {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 12px 14px;
+        background: linear-gradient(135deg, #ffffff, #f8faff);
+        border-radius: 12px;
+        border: 1.5px solid #e1e6f0;
+        margin-top: 10px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(102,126,234,0.08);
+        animation: slideInLeft 0.6s ease-out;
+    }
+    .ds-footer .ds-version {
+        font-size: 0.85em;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    .ds-footer .ds-links {
+        display: flex;
+        justify-content: center;
+        gap: 14px;
+        font-size: 0.7em;
+    }
+    .ds-footer .ds-links a {
+        color: #8892b0;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        font-weight: 600;
+    }
+    .ds-footer .ds-links a:hover {
+        color: #667eea;
+        transform: translateY(-1px);
+    }
+
+    /* ============================================================ */
+    /* ⚙️ EXPANDERS                                                  */
+    /* ============================================================ */
+    [data-testid="stSidebar"] .streamlit-expanderHeader {
+        font-size: 0.82em !important;
+        font-weight: 700 !important;
+        background: white !important;
+        border-radius: 10px !important;
+        padding: 8px 12px !important;
+        border: 1.5px solid #e1e6f0 !important;
+        transition: all 0.2s ease !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.03) !important;
+    }
+    [data-testid="stSidebar"] .streamlit-expanderHeader:hover {
+        background: linear-gradient(135deg, #f8faff, #f0f4ff) !important;
+        border-color: #667eea !important;
+        transform: translateX(4px);
+    }
+    [data-testid="stSidebar"] details[open] .streamlit-expanderHeader {
+        background: linear-gradient(135deg, #f0f4ff, #e8edfa) !important;
+        border-color: #667eea !important;
+        color: #667eea !important;
+    }
+    .streamlit-expanderContent {
+        animation: expanderSlideDown 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @keyframes expanderSlideDown {
+        from { opacity: 0; transform: translateY(-8px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================ */
+    /* 📊 MAIN TABS — Animation                                      */
+    /* ============================================================ */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 8px;
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        padding: 10px;
+        border-radius: 16px;
+        border: 1px solid #e8ecf1;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        margin-bottom: 24px;
+        position: sticky;
+        top: 0;
+        z-index: 999;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        animation: slideInDown 0.5s ease-out;
+    }
+    .stTabs [data-baseweb="tab"] {
+        height: 48px;
+        padding: 0 22px;
+        background: transparent;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: #555;
+        border: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    .stTabs [data-baseweb="tab"]:hover {
+        background: linear-gradient(135deg, #f0f3ff, #e7ecff);
+        color: #667eea;
+        transform: translateY(-2px);
+    }
+    .stTabs [data-baseweb="tab"]::before {
+        content: "";
+        position: absolute;
+        top: 0; left: -100%;
+        width: 60%; height: 100%;
+        background: linear-gradient(120deg, transparent, rgba(255,255,255,0.4), transparent);
+        transform: skewX(-20deg);
+        transition: left 0.6s ease;
+    }
+    .stTabs [data-baseweb="tab"]:hover::before {
+        left: 130%;
+    }
+    .stTabs [aria-selected="true"] {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        color: white !important;
+        box-shadow: 0 6px 20px rgba(102,126,234,0.45), 0 0 0 3px rgba(102,126,234,0.15) !important;
+        transform: translateY(-2px) scale(1.02) !important;
+        animation: activeTabPulse 2s ease-in-out infinite !important;
+    }
+    @keyframes activeTabPulse {
+        0%, 100% { box-shadow: 0 6px 20px rgba(102,126,234,0.45), 0 0 0 3px rgba(102,126,234,0.15); }
+        50%      { box-shadow: 0 8px 28px rgba(102,126,234,0.65), 0 0 0 5px rgba(102,126,234,0.25); }
+    }
+    .stTabs [data-baseweb="tab-highlight"] { display: none; }
+    .stTabs [data-baseweb="tab-border"] { display: none; }
+
+    /* ============================================================ */
+    /* 🎬 TAB CONTENT — दुवै selector (Streamlit 1.66+)              */
+    /* ============================================================ */
+    .stTabs [data-testid="stTabPanel"],
+    .stTabs [role="tabpanel"],
+    .stTabs [data-baseweb="tab-panel"] {
+        animation: tabContentSlideIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+    }
+    @keyframes tabContentSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px) scale(0.98);
+            filter: blur(4px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+    }
+
+    /* ============================================================ */
+    /* ✨ CONTENT-LEVEL ANIMATIONS (हरेक tab भित्र)                   */
+    /* ============================================================ */
+    [data-testid="stMetricValue"] {
+        animation: bounceIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .stButton > button {
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+    .stButton > button:hover {
+        transform: translateY(-2px) scale(1.02);
+        box-shadow: 0 8px 24px rgba(102,126,234,0.35) !important;
+    }
+    .stButton > button:active {
+        transform: translateY(0) scale(0.98);
+    }
+    [data-testid="stFileUploader"] {
+        animation: uploaderPulse 3s ease-in-out infinite;
+    }
+    @keyframes uploaderPulse {
+        0%, 100% { border-color: #e0e0e0; }
+        50%      { border-color: #667eea; box-shadow: 0 0 20px rgba(102,126,234,0.2); }
+    }
+    [data-testid="stDataFrame"] {
+        animation: fadeIn 0.6s ease-out;
+    }
+    .stChatMessage {
+        animation: chatSlideUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @keyframes chatSlideUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+    .stTextInput > div > div > input:focus {
+        animation: inputGlow 1.5s ease-in-out infinite;
+    }
+    @keyframes inputGlow {
+        0%, 100% { box-shadow: 0 0 0 3px rgba(102,126,234,0.15); }
+        50%      { box-shadow: 0 0 0 6px rgba(102,126,234,0.25); }
+    }
+    .stSelectbox > div > div {
+        transition: all 0.2s ease;
+    }
+    .stSelectbox > div > div:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(102,126,234,0.15);
+    }
+    .stRadio > div {
+        animation: fadeIn 0.5s ease-out;
+    }
+    .stSlider > div > div > div {
+        transition: all 0.2s ease;
+    }
+    .stSlider > div > div > div:hover {
+        box-shadow: 0 0 12px rgba(102,126,234,0.4);
+    }
+    .stAlert {
+        animation: alertSlideIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @keyframes alertSlideIn {
+        from { opacity: 0; transform: translateX(-12px); }
+        to   { opacity: 1; transform: translateX(0); }
+    }
+    .stSpinner > div {
+        animation: spinnerPulse 1.5s ease-in-out infinite;
+    }
+    @keyframes spinnerPulse {
+        0%, 100% { opacity: 1; }
+        50%      { opacity: 0.5; }
+    }
+    .stCodeBlock {
+        animation: fadeIn 0.5s ease-out;
+    }
+    .stMarkdown h1, .stMarkdown h2, .stMarkdown h3 {
+        animation: headingSlideIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @keyframes headingSlideIn {
+        from { opacity: 0; transform: translateX(-10px); }
+        to   { opacity: 1; transform: translateX(0); }
+    }
+    .stMarkdown hr {
+        animation: dividerExpand 0.6s ease-out;
+    }
+    @keyframes dividerExpand {
+        from { width: 0; opacity: 0; }
+        to   { width: 100%; opacity: 1; }
+    }
+    [data-testid="stSidebar"] .stTabs [data-testid="stTabPanel"],
+    [data-testid="stSidebar"] .stTabs [role="tabpanel"] {
+        animation: tabContentSlideIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* ============================================================ */
+    /* 🎯 MISC UI                                                    */
+    /* ============================================================ */
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #888;
+        animation: fadeIn 0.6s ease-out;
+    }
+    .empty-state .icon {
+        font-size: 4em;
+        margin-bottom: 15px;
+        animation: float 3s ease-in-out infinite;
+    }
+    .empty-state h3 {
+        font-size: 1.3em;
+        color: #333;
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
+    .empty-state p {
+        font-size: 0.95em;
+        color: #777;
+    }
+    .chat-q-box {
+        background: #f7f7f8;
+        padding: 16px 20px;
+        border-radius: 12px;
+        border: 1px solid #e8ecf1;
+        margin: 15px 0 10px 0;
+        font-weight: 500;
+        animation: slideInUp 0.4s ease-out;
+    }
+    .chat-a-box {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #e8ecf1;
+        margin: 10px 0;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        animation: slideInUp 0.5s ease-out;
+    }
+
+    /* ============================================================ */
+    /* 📱 RESPONSIVE                                                 */
+    /* ============================================================ */
+    @media (max-width: 768px) {
+        [data-testid="stSidebar"] { width: 100% !important; min-width: 100% !important; max-width: 100% !important; }
+        .main .block-container { padding-left: 1rem !important; padding-right: 1rem !important; }
+        .stTabs [data-baseweb="tab"] {
+            height: 44px;
+            padding: 0 14px;
+            font-size: 0.85rem;
+        }
+        .stTabs [data-baseweb="tab-list"] {
+            gap: 4px;
+            padding: 6px;
+            overflow-x: auto;
+            flex-wrap: nowrap;
+            -webkit-overflow-scrolling: touch;
+        }
     }
 </style>
 """,
@@ -3024,7 +3110,7 @@ with st.sidebar:
         st.markdown(
             """
         <div class="memory-empty">
-            {t('no_memory')}
+            {t('no_memory', lang)}
         </div>
         """,
             unsafe_allow_html=True,
@@ -3111,7 +3197,8 @@ with st.sidebar:
                         st.rerun()
         else:
             st.markdown(
-                '<div class="ds-empty">कुनै च्याट छैन</div>', unsafe_allow_html=True
+                f'<div class="ds-empty">{t("no_chat", lang)}</div>',
+                unsafe_allow_html=True,
             )
 
     with hist_tab2:
@@ -3411,6 +3498,7 @@ else:
 # TAB 1: DOCUMENTS
 # ============================================================
 with tab1:
+    st.markdown('<div class="fade-slide">', unsafe_allow_html=True)
     st.markdown(f"### {t('my_docs')}")
     try:
         from user_manager import (
@@ -3642,6 +3730,7 @@ with tab1:
 # TAB 2: IMAGE
 # ============================================================
 with tab2:
+    st.markdown('<div class="fade-slide">', unsafe_allow_html=True)
     st.markdown(f"### {t('image_analysis', lang)}")
     st.caption(f"{t('image_hint', lang)} {t('multi_upload_hint', lang)}")
     col1, col2 = st.columns([1, 1])
@@ -3823,6 +3912,7 @@ def parse_table_from_text(text):
 # TAB 3: TABLE + CHART
 # ============================================================
 with tab3:
+    st.markdown('<div class="fade-slide">', unsafe_allow_html=True)
     st.markdown(f"### {t('table_chart', lang)}")
     st.caption(f"{t('table_hint', lang)} {t('multi_upload_hint', lang)}")
 
@@ -4383,6 +4473,7 @@ with tab3:
 # TAB 4: AUTO-PILOT AGENT (Powerful v3 — Mobile + All Tools)
 # ============================================================
 with tab4:
+    st.markdown('<div class="fade-slide">', unsafe_allow_html=True)
     st.markdown(f"### {t('agent_tab', lang)}")
     st.caption(t("agent_hint", lang))
 
@@ -4811,6 +4902,7 @@ with tab4:
 # 🎬 TAB 5: CAPCUT-STYLE VIDEO EDITOR
 # ============================================================
 with tab_video:
+    st.markdown('<div class="fade-slide">', unsafe_allow_html=True)
     st.markdown(f"## 🎬 {t('video_editor_title', lang)}")
     st.caption(t("video_editor_hint", lang))
 
@@ -4989,6 +5081,7 @@ with tab_video:
 # 💬 TAB 6: UNIVERSAL AI CAPTION & VIDEO TRANSLATOR
 # ============================================================
 with tab_caption:
+    st.markdown('<div class="fade-slide">', unsafe_allow_html=True)
     st.markdown(f"## {t('caption_title', lang)}")
     st.caption(t("caption_hint", lang))
 
@@ -5183,6 +5276,7 @@ with tab_caption:
 # 💼 TAB 7: PROJECT & CLIENT MANAGER (CRM)
 # ============================================================
 with tab_crm:
+    st.markdown('<div class="fade-slide">', unsafe_allow_html=True)
     st.markdown(f"## {t('crm_title', lang)}")
     st.caption(t("crm_hint", lang))
 
@@ -5359,6 +5453,7 @@ with tab_crm:
 # 🛠️ TAB 8: TOOLS & COST TRACKING
 # ============================================================
 with tab_tools:
+    st.markdown('<div class="fade-slide">', unsafe_allow_html=True)
     st.markdown(f"## {t('tools_title', lang)}")
 
     tool_tab1, tool_tab2 = st.tabs([t("api_cost", lang), t("quality_checker", lang)])
@@ -5403,6 +5498,7 @@ with tab_tools:
 # ============================================================
 if is_admin and tab_admin is not None:
     with tab_admin:
+        st.markdown('<div class="fade-slide">', unsafe_allow_html=True)
         render_admin_panel()
 
 # ============================================================
