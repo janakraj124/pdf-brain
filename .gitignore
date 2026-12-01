@@ -154,3 +154,17 @@ Dockerfile.local
 !*.py
 !sample_*.csv
 !test_*.csv
+data/
+
+temp_captions/
+temp_audio/
+data/
+*.bak
+*.bak2
+translations_backup.py
+auto_add_keys.py
+
+otp_data/
+
+delivery_links.json
+temp_delivery/

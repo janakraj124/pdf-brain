@@ -21,6 +21,7 @@ from google.genai import types
 from dotenv import load_dotenv
 from email_server import send_email_with_attachment
 from pathlib import Path
+from chat_tab import render_chat_tab
 from caption_maker import generate_srt, load_whisper_model
 from caption_translator import translate_srt_gemini
 from subtitle_tools import burn_subtitles, parse_srt, save_srt
@@ -3108,7 +3109,7 @@ with st.sidebar:
 
     if not memories:
         st.markdown(
-            """
+            f"""
         <div class="memory-empty">
             {t('no_memory', lang)}
         </div>
@@ -3464,24 +3465,20 @@ render_sticky_header(st.session_state.user, lang)
 is_admin = st.session_state.get("user_role", "user") == "admin"
 
 if is_admin:
-    tab1, tab2, tab3, tab4, tab_video, tab_caption, tab_crm, tab_tools, tab_admin = (
-        st.tabs(
-            [
-                t("docs_tab"),
-                t("image_tab"),
-                t("table_tab"),
-                t("agent_tab"),
-                t("video_tab"),
-                t("caption_tab"),
-                t("crm_tab"),
-                t("tools_tab"),
-                t("admin_tab"),
-            ]
-        )
-    )
-else:
-    tab1, tab2, tab3, tab4, tab_video, tab_caption, tab_crm, tab_tools = st.tabs(
+    (
+        tab_chat,
+        tab1,
+        tab2,
+        tab3,
+        tab4,
+        tab_video,
+        tab_caption,
+        tab_crm,
+        tab_tools,
+        tab_admin,
+    ) = st.tabs(
         [
+            "💬 Chat",
             t("docs_tab"),
             t("image_tab"),
             t("table_tab"),
@@ -3490,9 +3487,38 @@ else:
             t("caption_tab"),
             t("crm_tab"),
             t("tools_tab"),
+            t("admin_tab"),
         ]
     )
+else:
+    tab_chat, tab1, tab2, tab3, tab4, tab_video, tab_caption, tab_crm, tab_tools = (
+        st.tabs(
+            [
+                "💬 Chat",
+                t("docs_tab"),
+                t("image_tab"),
+                t("table_tab"),
+                t("agent_tab"),
+                t("video_tab"),
+                t("caption_tab"),
+                t("crm_tab"),
+                t("tools_tab"),
+            ]
+        )
+    )
     tab_admin = None
+
+# ============================================================
+# TAB CHAT: DeepSeek-जस्तो Powerful Chat
+# ============================================================
+with tab_chat:
+    render_chat_tab(
+        st.session_state.user,
+        lang,
+        memory_ctx=get_memory_context(st.session_state.user),
+    )
+    st.markdown('<div class="fade-slide">', unsafe_allow_html=True)
+
 
 # ============================================================
 # TAB 1: DOCUMENTS
@@ -5113,9 +5139,27 @@ with tab_caption:
         with col2:
             source_options = {
                 t("auto_detect", lang): None,
-                "नेपाली": "ne",
-                "English": "en",
-                "हिन्दी": "hi",
+                "en": "🇬🇧 English",
+                "ne": "🇳🇵 नेपाली",
+                "hi": "🇮🇳 हिन्दी",
+                "zh": "🇨🇳 中文 (Chinese)",
+                "es": "🇪🇸 Español (Spanish)",
+                "fr": "🇫🇷 Français (French)",
+                "ar": "🇸🇦 العربية (Arabic)",
+                "ja": "🇯🇵 日本語 (Japanese)",
+                "ko": "🇰🇷 한국어 (Korean)",
+                "de": "🇩🇪 Deutsch (German)",
+                "pt": "🇵🇹 Português (Portuguese)",
+                "ru": "🇷🇺 Русский (Russian)",
+                "it": "🇮🇹 Italiano (Italian)",
+                "tr": "🇹🇷 Türkçe (Turkish)",
+                "id": "🇮🇩 Bahasa Indonesia",
+                "vi": "🇻🇳 Tiếng Việt (Vietnamese)",
+                "th": "🇹🇭 ภาษาไทย (Thai)",
+                "nl": "🇳🇱 Nederlands (Dutch)",
+                "pl": "🇵🇱 Polski (Polish)",
+                "sv": "🇸🇪 Svenska (Swedish)",
+                "tl": "🇵🇭 Filipino",
             }
             source_name = st.selectbox(
                 t("original_language", lang), list(source_options.keys())
@@ -5132,6 +5176,19 @@ with tab_caption:
             "Korean",
             "French",
             "Spanish",
+            "German",
+            "Portuguese",
+            "Russian",
+            "Italian",
+            "Arabic",
+            "Turkish",
+            "Indonesian",
+            "Vietnamese",
+            "Thai",
+            "Dutch",
+            "Polish",
+            "Swedish",
+            "Filipino",
         ]
         target_language_name = st.selectbox(
             t("target_language", lang), target_languages_list, index=0
