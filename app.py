@@ -264,8 +264,10 @@ st.set_page_config(
     page_title="PDF Brain",
     page_icon="🧠",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",
 )
+import mobile_fix
+mobile_fix.apply()
 
 st.markdown(
     """
@@ -3478,7 +3480,7 @@ if is_admin:
         tab_admin,
     ) = st.tabs(
         [
-            "💬 Chat",
+            t("chat_tab"),
             t("docs_tab"),
             t("image_tab"),
             t("table_tab"),
@@ -3494,7 +3496,7 @@ else:
     tab_chat, tab1, tab2, tab3, tab4, tab_video, tab_caption, tab_crm, tab_tools = (
         st.tabs(
             [
-                "💬 Chat",
+                t("chat_tab"),
                 t("docs_tab"),
                 t("image_tab"),
                 t("table_tab"),
