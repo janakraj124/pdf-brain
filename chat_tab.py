@@ -1560,11 +1560,11 @@ def render_chat_tab(username, lang="ne", memory_ctx=None):
                 cols = st.columns(2)
                 for i, (ic, s) in enumerate(SUGGESTIONS):
                     if cols[i % 2].button(
-                        f"{ic} {X.sugg(s, lang)}",
+                        f"{ic} {L(s, lang)}",
                         key=f"dc_sug_{i}",
                         use_container_width=True,
                     ):
-                        ss.dc_pending = X.sugg(s, lang)
+                        ss.dc_pending = L(s, lang)
                         st.rerun()
 
             tts_ok = set([k for k, mm in enumerate(msgs) if mm["role"] == "assistant"][-4:])
