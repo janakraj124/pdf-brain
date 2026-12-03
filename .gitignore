@@ -168,3 +168,5 @@ otp_data/
 
 delivery_links.json
 temp_delivery/
+
+*.bak*
