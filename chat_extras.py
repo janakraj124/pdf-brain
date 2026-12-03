@@ -471,3 +471,116 @@ def sugg(s, lang="en"):
         return L(s, lang)
     except Exception:
         return
+
+
+# ---------------- image error (free plan ma image banna didaina) ----------------
+_IMG_FREE = {
+    "en": "Image generation is not included in the free Gemini plan (quota = 0). Enable billing or prepaid credit in Google AI Studio, then try again.",
+    "ne": "तस्बिर बनाउने सुविधा Gemini को निःशुल्क योजनामा आउँदैन (कोटा = 0)। Google AI Studio मा billing वा prepaid क्रेडिट सक्रिय गरेर फेरि प्रयास गर्नुहोस्।",
+    "hi": "इमेज जनरेशन Gemini के मुफ़्त प्लान में शामिल नहीं है (कोटा = 0)। Google AI Studio में बिलिंग या प्रीपेड क्रेडिट चालू करके फिर कोशिश करें।",
+}
+
+
+def image_error(raw, lang="en"):
+    s = str(raw)
+    low = s.lower()
+    if "| cloudflare:" in low:
+        tail = s[low.index("| cloudflare:") + 13 :].strip()[:200]
+        hint = (
+            " (free daily limit may be used up; resets 00:00 UTC)"
+            if "429" in tail
+            else ""
+        )
+        return "Cloudflare image fallback failed: " + tail + hint
+    if "limit: 0" in low and (
+        "429" in s or "resource_exhausted" in low or "quota" in low
+    ):
+        return _IMG_FREE.get(lang) or _IMG_FREE["en"]
+    return friendly_error(s, lang)
+
+
+# ---------------- image UI texts in 21 languages ----------------
+# Order: en ne hi zh es fr ar ja ko de pt ru it tr id vi th nl pl sv tl
+_IMGUI_RAW = {
+    "free_plan": "Image generation needs a paid Gemini plan (free quota = 0). Enable billing in Google AI Studio or add a Cloudflare key, then try again.|तस्बिर बनाउन Gemini को paid योजना चाहिन्छ (निःशुल्क कोटा = 0)। Google AI Studio मा billing सक्रिय गर्नुहोस् वा Cloudflare key थपेर फेरि प्रयास गर्नुहोस्।|इमेज बनाने के लिए Gemini का paid प्लान चाहिए (मुफ़्त कोटा = 0)। Google AI Studio में बिलिंग चालू करें या Cloudflare key जोड़कर फिर कोशिश करें।|生成图片需要付费的 Gemini 套餐（免费额度为 0）。请在 Google AI Studio 开通计费，或添加 Cloudflare 密钥后重试。|Generar imágenes requiere un plan de pago de Gemini (cuota gratuita = 0). Activa la facturación en Google AI Studio o añade una clave de Cloudflare y vuelve a intentarlo.|La génération d'images nécessite un forfait Gemini payant (quota gratuit = 0). Activez la facturation dans Google AI Studio ou ajoutez une clé Cloudflare, puis réessayez.|إنشاء الصور يتطلب خطة Gemini مدفوعة (الحصة المجانية = 0). فعّل الفوترة في Google AI Studio أو أضف مفتاح Cloudflare ثم حاول مجددًا.|画像生成には Gemini の有料プランが必要です（無料枠は 0）。Google AI Studio で課金を有効にするか、Cloudflare キーを追加して再試行してください。|이미지 생성에는 Gemini 유료 요금제가 필요합니다(무료 할당량 = 0). Google AI Studio에서 결제를 활성화하거나 Cloudflare 키를 추가한 뒤 다시 시도하세요.|Für die Bilderzeugung ist ein kostenpflichtiger Gemini-Tarif nötig (Gratis-Kontingent = 0). Aktiviere die Abrechnung in Google AI Studio oder füge einen Cloudflare-Schlüssel hinzu und versuche es erneut.|Gerar imagens exige um plano pago do Gemini (cota gratuita = 0). Ative o faturamento no Google AI Studio ou adicione uma chave da Cloudflare e tente novamente.|Для генерации изображений нужен платный тариф Gemini (бесплатная квота = 0). Включите оплату в Google AI Studio или добавьте ключ Cloudflare и повторите попытку.|La generazione di immagini richiede un piano Gemini a pagamento (quota gratuita = 0). Attiva la fatturazione in Google AI Studio o aggiungi una chiave Cloudflare e riprova.|Görsel oluşturmak için ücretli bir Gemini planı gerekir (ücretsiz kota = 0). Google AI Studio'da faturalandırmayı açın veya bir Cloudflare anahtarı ekleyip tekrar deneyin.|Pembuatan gambar membutuhkan paket Gemini berbayar (kuota gratis = 0). Aktifkan penagihan di Google AI Studio atau tambahkan kunci Cloudflare, lalu coba lagi.|Tạo ảnh cần gói Gemini trả phí (hạn mức miễn phí = 0). Hãy bật thanh toán trong Google AI Studio hoặc thêm khóa Cloudflare rồi thử lại.|การสร้างภาพต้องใช้แพ็กเกจ Gemini แบบเสียเงิน (โควตาฟรี = 0) เปิดการเรียกเก็บเงินใน Google AI Studio หรือเพิ่มคีย์ Cloudflare แล้วลองอีกครั้ง|Voor het maken van afbeeldingen is een betaald Gemini-abonnement nodig (gratis quotum = 0). Schakel facturering in Google AI Studio in of voeg een Cloudflare-sleutel toe en probeer opnieuw.|Generowanie obrazów wymaga płatnego planu Gemini (darmowy limit = 0). Włącz płatności w Google AI Studio lub dodaj klucz Cloudflare i spróbuj ponownie.|Bildgenerering kräver en betald Gemini-plan (gratis kvot = 0). Aktivera fakturering i Google AI Studio eller lägg till en Cloudflare-nyckel och försök igen.|Kailangan ng bayad na Gemini plan para sa paggawa ng larawan (libreng quota = 0). I-enable ang billing sa Google AI Studio o magdagdag ng Cloudflare key, saka subukan muli.",
+    "cf_fail": "Cloudflare image fallback failed:|Cloudflare तस्बिर विकल्प असफल भयो:|Cloudflare इमेज विकल्प विफल रहा:|Cloudflare 备用生图失败：|Falló la alternativa de imágenes de Cloudflare:|Échec du secours d'images Cloudflare :|فشل بديل Cloudflare للصور:|Cloudflare の代替画像生成に失敗しました:|Cloudflare 대체 이미지 생성 실패:|Cloudflare-Bildersatz fehlgeschlagen:|Falha na alternativa de imagens da Cloudflare:|Не удалось сгенерировать через Cloudflare:|Alternativa immagini Cloudflare non riuscita:|Cloudflare görsel yedeği başarısız:|Cadangan gambar Cloudflare gagal:|Dự phòng tạo ảnh Cloudflare thất bại:|ตัวสำรอง Cloudflare สร้างภาพไม่สำเร็จ:|Cloudflare-afbeeldingsback-up mislukt:|Awaryjne generowanie obrazów Cloudflare nie powiodło się:|Cloudflares bildreserv misslyckades:|Nabigo ang image fallback ng Cloudflare:",
+    "cf_limit": "The free daily limit may be used up (resets at 00:00 UTC).|निःशुल्क दैनिक सीमा सकिएको हुन सक्छ (UTC 00:00 मा रिसेट हुन्छ)।|मुफ़्त दैनिक सीमा खत्म हो सकती है (UTC 00:00 पर रीसेट होती है)।|免费每日额度可能已用完（UTC 00:00 重置）。|Puede que se haya agotado el límite diario gratuito (se restablece a las 00:00 UTC).|La limite quotidienne gratuite est peut-être atteinte (réinitialisation à 00:00 UTC).|ربما استُنفد الحد اليومي المجاني (يُعاد ضبطه عند 00:00 بالتوقيت العالمي).|無料の1日あたりの上限に達した可能性があります（UTC 00:00 にリセット）。|무료 일일 한도를 모두 썼을 수 있습니다(UTC 00:00에 초기화).|Das kostenlose Tageslimit ist möglicherweise aufgebraucht (Reset um 00:00 UTC).|O limite diário gratuito pode ter acabado (reinicia às 00:00 UTC).|Возможно, бесплатный дневной лимит исчерпан (сброс в 00:00 UTC).|Il limite giornaliero gratuito potrebbe essere esaurito (si azzera alle 00:00 UTC).|Ücretsiz günlük limit dolmuş olabilir (UTC 00:00'da sıfırlanır).|Batas harian gratis mungkin habis (direset pukul 00:00 UTC).|Hạn mức miễn phí hằng ngày có thể đã hết (đặt lại lúc 00:00 UTC).|โควตาฟรีรายวันอาจหมดแล้ว (รีเซ็ตเวลา 00:00 UTC)|De gratis daglimiet is mogelijk op (reset om 00:00 UTC).|Dzienny darmowy limit mógł zostać wyczerpany (reset o 00:00 UTC).|Den kostnadsfria dagsgränsen kan vara slut (nollställs 00:00 UTC).|Maaaring naubos na ang libreng arawang limit (nagre-reset ng 00:00 UTC).",
+    "made": "image(s) created|तस्बिर बनाइयो|इमेज बनाई गई|张图片已生成|imagen(es) creada(s)|image(s) créée(s)|صورة تم إنشاؤها|枚の画像を生成しました|개의 이미지를 만들었습니다|Bild(er) erstellt|imagem(ns) criada(s)|изображений создано|immagine/i creata/e|görsel oluşturuldu|gambar dibuat|ảnh đã được tạo|ภาพถูกสร้างแล้ว|afbeelding(en) gemaakt|obraz(y) utworzono|bild(er) skapade|larawan ang nagawa",
+    "prompt": "Prompt|प्रम्प्ट|प्रॉम्प्ट|提示词|Prompt|Prompt|الوصف|プロンプト|프롬프트|Prompt|Prompt|Запрос|Prompt|İstem|Prompt|Prompt|พรอมต์|Prompt|Prompt|Prompt|Prompt",
+    "badge": "Image mode|तस्बिर मोड|इमेज मोड|图像模式|Modo imagen|Mode image|وضع الصور|画像モード|이미지 모드|Bildmodus|Modo imagem|Режим изображений|Modalità immagine|Görsel modu|Mode gambar|Chế độ hình ảnh|โหมดภาพ|Afbeeldingsmodus|Tryb obrazów|Bildläge|Image mode",
+    "a_sq": "Square|वर्गाकार|वर्गाकार|正方形|Cuadrado|Carré|مربع|正方形|정사각형|Quadrat|Quadrado|Квадрат|Quadrato|Kare|Persegi|Vuông|จัตุรัส|Vierkant|Kwadrat|Kvadrat|Parisukat",
+    "a_wide": "Wide|चौडा|चौड़ा|宽屏|Panorámico|Large|عريض|ワイド|와이드|Breit|Largo|Широкий|Largo|Geniş|Lebar|Rộng|แนวกว้าง|Breed|Szeroki|Bred|Malapad",
+    "a_story": "Story|स्टोरी|स्टोरी|竖屏|Historia|Story|ستوري|ストーリー|스토리|Story|Story|Сторис|Storia|Hikaye|Cerita|Story|สตอรี|Story|Relacja|Story|Story",
+    "a_land": "Landscape|ल्यान्डस्केप|लैंडस्केप|横向|Horizontal|Paysage|أفقي|横長|가로|Querformat|Paisagem|Альбомная|Orizzontale|Yatay|Lanskap|Ngang|แนวนอน|Liggend|Pozioma|Liggande|Pahalang",
+    "a_port": "Portrait|पोर्ट्रेट|पोर्ट्रेट|竖向|Vertical|Portrait|عمودي|縦長|세로|Hochformat|Retrato|Портретная|Verticale|Dikey|Potret|Dọc|แนวตั้ง|Staand|Pionowa|Stående|Patayo",
+    "s_auto": "Auto|स्वचालित|ऑटो|自动|Automático|Auto|تلقائي|自動|자동|Automatisch|Automático|Авто|Automatico|Otomatik|Otomatis|Tự động|อัตโนมัติ|Automatisch|Automatycznie|Automatiskt|Awtomatiko",
+    "s_photo": "Photorealistic|फोटोजस्तै यथार्थ|फोटो जैसा यथार्थ|照片级写实|Fotorrealista|Photoréaliste|واقعي كالصور|フォトリアル|사진처럼 사실적|Fotorealistisch|Fotorrealista|Фотореализм|Fotorealistico|Fotogerçekçi|Fotorealistis|Chân thực như ảnh|สมจริงเหมือนภาพถ่าย|Fotorealistisch|Fotorealistyczny|Fotorealistisk|Parang totoong litrato",
+    "s_anime": "Anime|एनिमे|एनीमे|动漫|Anime|Animé|أنمي|アニメ|애니메이션|Anime|Anime|Аниме|Anime|Anime|Anime|Anime|อนิเมะ|Anime|Anime|Anime|Anime",
+    "s_digital": "Digital art|डिजिटल कला|डिजिटल आर्ट|数字艺术|Arte digital|Art numérique|فن رقمي|デジタルアート|디지털 아트|Digitale Kunst|Arte digital|Цифровое искусство|Arte digitale|Dijital sanat|Seni digital|Nghệ thuật số|ศิลปะดิจิทัล|Digitale kunst|Sztuka cyfrowa|Digital konst|Digital art",
+    "s_3d": "3D render|3D रेन्डर|3D रेंडर|3D 渲染|Render 3D|Rendu 3D|تصيير ثلاثي الأبعاد|3Dレンダリング|3D 렌더|3D-Rendering|Render 3D|3D-рендер|Render 3D|3B render|Render 3D|Dựng hình 3D|เรนเดอร์ 3D|3D-render|Render 3D|3D-rendering|3D render",
+    "s_oil": "Oil painting|तेलचित्र|तैलचित्र|油画|Óleo|Peinture à l'huile|رسم زيتي|油絵|유화|Ölgemälde|Pintura a óleo|Масляная живопись|Dipinto a olio|Yağlıboya|Lukisan cat minyak|Tranh sơn dầu|ภาพวาดสีน้ำมัน|Olieverfschilderij|Obraz olejny|Oljemålning|Oil painting",
+    "s_sketch": "Pencil sketch|पेन्सिल स्केच|पेंसिल स्केच|铅笔素描|Boceto a lápiz|Croquis au crayon|رسم بالقلم الرصاص|鉛筆スケッチ|연필 스케치|Bleistiftskizze|Esboço a lápis|Карандашный набросок|Schizzo a matita|Kurşun kalem çizim|Sketsa pensil|Phác thảo bút chì|ภาพร่างดินสอ|Potloodschets|Szkic ołówkiem|Blyertsskiss|Sketch na lapis",
+    "s_logo": "Logo / flat|लोगो / फ्ल्याट|लोगो / फ्लैट|标志 / 扁平|Logotipo / plano|Logo / plat|شعار / مسطح|ロゴ／フラット|로고 / 플랫|Logo / flach|Logotipo / plano|Логотип / плоский|Logo / piatto|Logo / düz|Logo / datar|Logo / phẳng|โลโก้ / แบน|Logo / vlak|Logo / płaskie|Logotyp / platt|Logo / flat",
+}
+
+IMG_UI = {}
+for _k, _v in _IMGUI_RAW.items():
+    _p = _v.split("|")
+    if len(_p) == len(LANGS):
+        IMG_UI[_k] = dict(zip(LANGS, _p))
+    else:
+        print("chat_extras: image ui", _k, "has", len(_p), "values, need", len(LANGS))
+        IMG_UI[_k] = {"en": _p[0]}
+
+
+def imgt(key, lang="en"):
+    d = IMG_UI.get(key) or {}
+    return d.get(lang) or d.get("en") or key
+
+
+_ASP = {
+    "1:1": ("⬛", "a_sq"),
+    "16:9": ("🖥️", "a_wide"),
+    "9:16": ("📱", "a_story"),
+    "4:3": ("🖼️", "a_land"),
+    "3:4": ("🧍", "a_port"),
+}
+_ART = {
+    "auto": ("✨", "s_auto"),
+    "photo": ("📷", "s_photo"),
+    "anime": ("🎌", "s_anime"),
+    "digital": ("🎨", "s_digital"),
+    "3d": ("🧊", "s_3d"),
+    "oil": ("🖌️", "s_oil"),
+    "sketch": ("✏️", "s_sketch"),
+    "logo": ("🔷", "s_logo"),
+}
+
+
+def aspect_label(k, lang="en"):
+    ic, key = _ASP.get(k, ("", ""))
+    if not key:
+        return str(k)
+    return f"{ic} {imgt(key, lang)} ({k})"
+
+
+def art_label(k, lang="en"):
+    ic, key = _ART.get(k, ("", ""))
+    if not key:
+        return str(k)
+    return f"{ic} {imgt(key, lang)}"
+
+
+def image_error(raw, lang="en"):
+    """Purano image_error lai override garcha (21 bhasha)."""
+    s = str(raw)
+    low = s.lower()
+    if "| cloudflare:" in low:
+        tail = s[low.index("| cloudflare:") + 13 :].strip()[:200]
+        hint = (" " + imgt("cf_limit", lang)) if "429" in tail else ""
+        return imgt("cf_fail", lang) + " " + tail + hint
+    if "limit: 0" in low and (
+        "429" in s or "resource_exhausted" in low or "quota" in low
+    ):
+        return imgt("free_plan", lang)
+    return friendly_error(s, lang)

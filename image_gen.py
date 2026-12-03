@@ -6,6 +6,7 @@ import os
 import re
 
 from google.genai import types
+import cf_image as _cf
 
 # Model naam badlinchha bhane .env ma GEMINI_IMAGE_MODEL rakhnus
 # (Nano Banana 2 = gemini-3.1-flash-image, Lite = gemini-3.1-flash-lite-image)
@@ -165,7 +166,9 @@ def generate(
         parts[0] = types.Part(text=f"{final}. Aspect ratio {aspect}.")
 
     images, note, last_err = [], "", ""
-    chain = _model_chain()
+    chain = [] if os.getenv("IMAGE_PROVIDER", "").lower() == "cloudflare" else _model_chain()
+    if not chain:
+        last_err = "429 skipped Gemini (IMAGE_PROVIDER=cloudflare)"
     for _ in range(max(1, min(int(n), 4))):
         done = False
         for k, model in enumerate(chain):
@@ -188,6 +191,19 @@ def generate(
                 break
         if not done:
             break
+
+    if not images and not refs and _cf.available() and _cf.is_quota_error(last_err):
+        try:
+            cf_imgs = _cf.generate(final if (enhance or str(prompt).isascii()) else enhance_prompt(client, text_model, prompt, art), n)
+            if cf_imgs:
+                return {
+                    "images": cf_imgs,
+                    "prompt": final,
+                    "note": "Cloudflare Workers AI",
+                    "error": "",
+                }
+        except Exception as cf_err:
+            last_err = (last_err + " | Cloudflare: " + str(cf_err))[:900]
 
     if not images:
         msg = (

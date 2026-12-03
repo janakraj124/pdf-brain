@@ -920,7 +920,9 @@ def _image_turn(username, chats, chat, cid, ss, lang):
                 text_model=MODEL,
             )
         if res["error"]:
-            st.error(res["error"])
+            st.error(X.image_error(res["error"], lang))
+            with st.expander("\u2139\ufe0f"):
+                st.code(str(res["error"])[:900], language=None)
             st.caption(f"⚠️ 🔁 {tr('retry', lang)}")
             return True
 
@@ -928,7 +930,7 @@ def _image_turn(username, chats, chat, cid, ss, lang):
         (f"image_{k + 1}.png", mime, data)
         for k, (data, mime) in enumerate(res["images"])
     ]
-    body = f"🎨 **{len(atts)} image(s)**\n\n*Prompt:* {res['prompt']}"
+    body = f"\U0001F3A8 **{len(atts)}** {X.imgt('made', lang)}\n\n*{X.imgt('prompt', lang)}:* {res['prompt']}"
     if res["note"]:
         body += f"\n\n{res['note']}"
     chat["messages"].append(
@@ -1220,13 +1222,13 @@ def render_chat_tab(username, lang="ne", memory_ctx=None):
                 tr("aspect", lang),
                 list(image_gen.ASPECTS),
                 key="dc_aspect",
-                format_func=lambda k: image_gen.ASPECTS[k],
+                format_func=lambda k: X.aspect_label(k, lang),
             )
             st.selectbox(
                 tr("art_style", lang),
                 list(image_gen.ART_STYLES),
                 key="dc_art",
-                format_func=lambda k: image_gen.ART_STYLES[k][0],
+                format_func=lambda k: X.art_label(k, lang),
             )
             st.slider(tr("how_many", lang), 1, 4, 1, key="dc_n")
             st.checkbox(f"✨ {tr('auto_improve', lang)}", value=True, key="dc_enh")
@@ -1457,7 +1459,7 @@ def render_chat_tab(username, lang="ne", memory_ctx=None):
         if web_on:
             badges += f'<span class="dc-badge">🌐 {tr("web", lang)}</span>'
         if ss.get("dc_imgmode"):
-            badges += '<span class="dc-badge">🎨 Image mode</span>'
+            badges += f'<span class="dc-badge">\U0001F3A8 {X.imgt("badge", lang)}</span>'
         if chat.get("pinned"):
             badges += f'<span class="dc-badge">📌 {tr("pinned", lang)}</span>'
         if chat.get("folder"):
