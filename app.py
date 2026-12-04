@@ -22,6 +22,7 @@ from dotenv import load_dotenv
 from email_server import send_email_with_attachment
 from pathlib import Path
 from chat_tab import render_chat_tab
+from app_i18n import se as _se, tt as _tt
 from caption_maker import generate_srt, load_whisper_model
 from caption_translator import translate_srt_gemini
 from subtitle_tools import burn_subtitles, parse_srt, save_srt
@@ -3041,7 +3042,7 @@ with st.sidebar:
     # २ वटा कोलममा मिलाएर राखिएको (Design राम्रो देखिन)
     col_s1, col_s2 = st.columns(2)
     col_s1.metric(f"📄 {t('files')}", u_stats["pdfs"])
-    col_s2.metric(f"💬 {t('history')}", u_stats["chats"])
+    col_s2.metric(f"💬 {_se(t('history'))}", u_stats["chats"])
     col_s1.metric(
         f"📊 {t('chunks')}", u_stats["tables"]
     )  # tables को लागि chunks शब्द प्रयोग गरिएको
@@ -3102,7 +3103,7 @@ with st.sidebar:
         f"""
     <div class="memory-header">
         <span>🧠</span>
-        <span>{t('memory_title')}</span>
+        <span>{_se(t('memory_title'))}</span>
         <span class="count">{mem_count}</span>
     </div>
     """,
@@ -3167,7 +3168,7 @@ with st.sidebar:
     # ============================================================
     user_history = load_history(st.session_state.user)
     st.markdown(
-        f'<div class="ds-section">📚 {t("history")}</div>', unsafe_allow_html=True
+        f'<div class="ds-section">📚 {_se(t("history"))}</div>', unsafe_allow_html=True
     )
 
     hist_tab1, hist_tab2, hist_tab3, hist_tab4 = st.tabs(["💬", "📄", "🖼️", "📊"])
@@ -3337,10 +3338,10 @@ with st.sidebar:
     # ⚙️ 6. SETTINGS (एउटै expander भित्र)
     # ============================================================
     st.markdown(
-        f'<div class="ds-section">⚙️ {t("settings")}</div>', unsafe_allow_html=True
+        f'<div class="ds-section">⚙️ {_se(t("settings"))}</div>', unsafe_allow_html=True
     )
 
-    with st.expander("⚙️ Settings", expanded=False):
+    with st.expander(f"\u2699\ufe0f {_se(t('settings'))}", expanded=False):
         # 🌐 Language (२१ भाषा सपोर्ट)
         st.markdown(f"##### 🌐 {t('ui_language', lang)}")
 
@@ -3425,11 +3426,11 @@ with st.sidebar:
     <div class="ds-footer">
         <div class="ds-version">🧠 PDF Brain v1.0</div>
         <div class="ds-links">
-            <a href="#">Help</a>
-            <a href="#">Privacy</a>
-            <a href="#">About</a>
+            <a href="#">{_tt('help')}</a>
+            <a href="#">{_tt('privacy')}</a>
+            <a href="#">{_tt('about')}</a>
         </div>
-        <div style="font-size:0.65em; color:#8892b0;">Made with ❤️ in Nepal</div>
+        <div style="font-size:0.65em; color:#8892b0;">{_tt('made')}</div>
     </div>
     """,
         unsafe_allow_html=True,
@@ -3729,7 +3730,7 @@ with tab1:
                 if st.button(t("copy_answer"), key="copy_doc_ans"):
                     st.code(st.session_state.mini_doc_a, language=None)
 
-                with st.expander(f"📤 {t('share_btn')}"):
+                with st.expander(f"📤 {_se(t('share_btn'))}"):
                     user_data = get_user_data(st.session_state.user)
                     friends_list = user_data.get("friends", [])
                     if friends_list:
@@ -3851,7 +3852,7 @@ with tab2:
                     unsafe_allow_html=True,
                 )
 
-            with st.expander(f"📤 {t('share_btn', lang)} (Analysis)"):
+            with st.expander(f"📤 {_se(t('share_btn', lang))} (Analysis)"):
                 user_data = get_user_data(st.session_state.user)
                 friends_list = user_data.get("friends", [])
                 if friends_list:
@@ -3873,7 +3874,7 @@ with tab2:
                     st.warning(t("no_friends_to_share", lang))
         else:
             st.markdown(
-                f'<div class="empty-state"><div class="icon">🖼️</div><p>{t("upload_prompt", lang)}</p></div>',
+                f'<div class="empty-state"><div class="icon">🖼️</div><p>{_se(t("upload_prompt", lang))}</p></div>',
                 unsafe_allow_html=True,
             )
 
@@ -4235,7 +4236,7 @@ with tab3:
                             f'<div class="chat-a-box">🕵️‍♂️ {st.session_state.forensic_result}</div>',
                             unsafe_allow_html=True,
                         )
-                        with st.expander(f"📤 {t('share_btn', lang)} (Forensic)"):
+                        with st.expander(f"📤 {_se(t('share_btn', lang))} (Forensic)"):
                             user_data = get_user_data(st.session_state.user)
                             friends_list = user_data.get("friends", [])
                             if friends_list:
@@ -4355,7 +4356,7 @@ with tab3:
                             key=f"dl_report_{idx}",
                         )
 
-                        with st.expander(f"📤 {t('share_btn', lang)}"):
+                        with st.expander(f"📤 {_se(t('share_btn', lang))}"):
                             user_data = get_user_data(st.session_state.user)
                             friends_list = user_data.get("friends", [])
                             if friends_list:
@@ -5267,7 +5268,7 @@ with tab_caption:
                     st.success(t("subtitle_saved", lang))
                     st.rerun()
 
-            st.markdown(f"### 🔥 {t('burn_in_subtitles', lang)}")
+            st.markdown(f"### 🔥 {_se(t('burn_in_subtitles', lang))}")
 
             col_f1, col_f2 = st.columns(2)
             with col_f1:
