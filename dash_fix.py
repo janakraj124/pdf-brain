@@ -1,10 +1,11 @@
-# dash_fix.py - dashboard: login pachi maathi scroll, sticky tabs, tala tasiyeko chat input,
-# khali thau hataune, scroll-to-top button
+# dash_fix.py v2 - login pachi maathi scroll, sticky tabs, docked chat input, khali thau hataune,
+# scroll-to-top, MOBILE: chat column stack, compact hero, + new chat button
 import streamlit as st
 import streamlit.components.v1 as components
 
 STICKY_TABS = True  # False garda tab patti sticky hudaina
 TOP_BUTTON = True  # False garda "maathi" button hudaina
+NEW_CHAT_FAB = True  # False garda phone ko "+ new chat" button hudaina
 
 _CSS = r"""
 <style>
@@ -15,7 +16,7 @@ div[data-testid="stElementContainer"]:has(> div > div > style:only-child),
 div.element-container:has(> div > div > style:only-child) {
   display: none !important;
 }
-/* zero-height script iframe ko thau (abhi bhitra kaam garirakheko hunchha) */
+/* zero-height script iframe ko thau */
 div[data-testid="stElementContainer"]:has(> iframe[height="0"]),
 div[data-testid="stElementContainer"]:has(> div > iframe[height="0"]),
 div[data-testid="stElementContainer"]:has(> div > div > iframe[height="0"]),
@@ -26,7 +27,7 @@ div.element-container:has(> div > iframe[height="0"]) {
   opacity: 0 !important; pointer-events: none !important;
 }
 
-/* 2. Deploy button (local ma matra dekhine) */
+/* 2. Deploy button */
 [data-testid="stAppDeployButton"], [data-testid="stDeployButton"], .stDeployButton {
   display: none !important;
 }
@@ -57,15 +58,59 @@ div.element-container:has(> div > iframe[height="0"]) {
     background: linear-gradient(to top, var(--cc-bg, Canvas) 60%, transparent);
     pointer-events: none; z-index: 99990;
   }
-  /* chat sandesh baksa: screen ko unchai anusar */
   div[style*="height: 497px"], div[style*="height:497px"] {
     height: calc(100vh - 360px) !important;
     height: calc(100dvh - 360px) !important;
     min-height: 320px;
   }
 }
+
+/* 5. PHONE: chat + controls */
 @media (max-width: 768px) {
   .block-container { padding-bottom: 8rem !important; }
+
+  /* duita mukhya column: ekmaathi arko (chat maathi, controls tala) */
+  .stApp div[data-testid="stHorizontalBlock"]:has(.st-key-dc_new) {
+    flex-direction: column !important; flex-wrap: nowrap !important; gap: .75rem !important;
+  }
+  .stApp div[data-testid="stHorizontalBlock"]:has(.st-key-dc_new) > div {
+    width: 100% !important; min-width: 100% !important; max-width: 100% !important;
+    flex: 0 0 auto !important;
+  }
+  .stApp div[data-testid="stHorizontalBlock"]:has(.st-key-dc_new) > div:last-child { order: 1 !important; }
+  .stApp div[data-testid="stHorizontalBlock"]:has(.st-key-dc_new) > div:first-child { order: 2 !important; }
+
+  /* chhoti patti haru (action buttons, chat list, memory) ekai line ma */
+  .stApp div[data-testid="stHorizontalBlock"]:has(.st-key-dc_regen):not(:has(.st-key-dc_new)),
+  .stApp div[data-testid="stHorizontalBlock"]:has(.st-key-dc_retry):not(:has(.st-key-dc_new)),
+  .stApp div[data-testid="stHorizontalBlock"]:has([class*="st-key-dc_pick_"]):not(:has(.st-key-dc_new)),
+  .stApp div[data-testid="stHorizontalBlock"]:has([class*="st-key-dc_memdel_"]):not(:has(.st-key-dc_new)),
+  .stApp div[data-testid="stChatMessage"] div[data-testid="stHorizontalBlock"] {
+    flex-direction: row !important; flex-wrap: nowrap !important; gap: .3rem !important;
+  }
+  .stApp div[data-testid="stHorizontalBlock"]:has([class*="st-key-dc_pick_"]):not(:has(.st-key-dc_new)) > div,
+  .stApp div[data-testid="stHorizontalBlock"]:has([class*="st-key-dc_memdel_"]):not(:has(.st-key-dc_new)) > div {
+    min-width: 0 !important;
+  }
+  .stApp div[data-testid="stHorizontalBlock"]:has(.st-key-dc_regen):not(:has(.st-key-dc_new)) > div,
+  .stApp div[data-testid="stHorizontalBlock"]:has(.st-key-dc_retry):not(:has(.st-key-dc_new)) > div,
+  .stApp div[data-testid="stChatMessage"] div[data-testid="stHorizontalBlock"] > div {
+    min-width: 0 !important; flex: 1 1 0 !important; width: auto !important;
+  }
+  .stApp div[data-testid="stHorizontalBlock"]:has(.st-key-dc_regen):not(:has(.st-key-dc_new)) button,
+  .stApp div[data-testid="stHorizontalBlock"]:has(.st-key-dc_retry):not(:has(.st-key-dc_new)) button {
+    font-size: .75rem !important; padding: .25rem .35rem !important;
+  }
+
+  /* hero card: saano */
+  .dc-hero { padding: 10px 12px !important; gap: 10px !important; margin-bottom: 10px !important; border-radius: 16px !important; }
+  .dc-hero .ic { font-size: 1.3em !important; padding: 4px 8px !important; }
+  .dc-hero .tt { font-size: 1em !important; }
+  .dc-hero .sub { font-size: .7em !important; gap: 4px !important; }
+  .dc-badge { padding: 2px 8px !important; }
+
+  /* sandesh bubbles: chhoto padding */
+  div[data-testid="stChatMessage"] { padding: 8px 10px !important; margin-bottom: 8px !important; }
 }
 </style>
 """
@@ -74,7 +119,7 @@ _JS = r"""
 <script>
 try {
   var w = window.parent, d = w.document;
-  var SCROLL = __SCROLL__, STICKY = __STICKY__, TOPBTN = __TOPBTN__;
+  var SCROLL = __SCROLL__, STICKY = __STICKY__, TOPBTN = __TOPBTN__, FAB = __FAB__;
   function main() {
     return d.querySelector('[data-testid="stMain"]') || d.querySelector('section.main') || d.scrollingElement;
   }
@@ -100,12 +145,11 @@ try {
     [120, 350, 800, 1500, 2500].forEach(function (t) { w.setTimeout(up, t); });
   }
 
-  if (!w.__dashFix) {
-    w.__dashFix = true;
+  if (!w.__dashFix2) {
+    w.__dashFix2 = true;
 
     function update() {
       try {
-        /* sidebar ko chaudai -> chat input ko thau */
         var left = 0;
         var s = d.querySelector('[data-testid="stSidebar"]');
         if (s && !d.body.classList.contains('fs-menu') && w.innerWidth > 768) {
@@ -114,7 +158,6 @@ try {
         }
         d.documentElement.style.setProperty('--dash-left', left + 'px');
 
-        /* sabbhanda maathi ko tab patti (nested tabs hoina) */
         var first = null;
         var lists = d.querySelectorAll('[data-testid="stMain"] [data-baseweb="tab-list"]');
         for (var i = 0; i < lists.length; i++) {
@@ -127,7 +170,6 @@ try {
         });
         if (first && STICKY) first.classList.add('dash-tabs');
 
-        /* sticky tab ko top: header ra aru sticky/fixed patti ko tala */
         var top = 0;
         var hdr = d.querySelector('header[data-testid="stHeader"]');
         if (hdr) {
@@ -157,6 +199,8 @@ try {
     w.setInterval(update, 800);
     w.addEventListener('resize', update);
 
+    d.querySelectorAll('.dash-top-btn, .dash-new-btn').forEach(function (e) { e.remove(); });
+
     if (TOPBTN) {
       var b = d.createElement('button');
       b.className = 'dash-top-btn'; b.type = 'button'; b.title = 'Top'; b.textContent = '\u2191';
@@ -173,6 +217,24 @@ try {
         b.style.display = y > 500 ? 'block' : 'none';
       }, true);
     }
+
+    if (FAB) {
+      var f = d.createElement('button');
+      f.className = 'dash-new-btn'; f.type = 'button'; f.title = 'New chat'; f.textContent = '+';
+      f.setAttribute('style', 'position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 138px);width:46px;height:46px;border:0;border-radius:50%;cursor:pointer;font-size:28px;font-weight:300;line-height:1;color:#fff;background:linear-gradient(120deg,#d97757,#e8956f);box-shadow:0 8px 22px rgba(217,119,87,.45);z-index:99995;display:none');
+      f.onclick = function () {
+        var nb = d.querySelector('.st-key-dc_new button');
+        if (nb) nb.click();
+        var m = main();
+        if (m && m.scrollTo) m.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      d.body.appendChild(f);
+      w.setInterval(function () {
+        var nb = d.querySelector('.st-key-dc_new button');
+        var vis = !!(nb && nb.offsetParent !== null) && w.innerWidth <= 768;
+        f.style.display = vis ? 'block' : 'none';
+      }, 700);
+    }
   }
 } catch (e) {}
 </script>
@@ -185,5 +247,6 @@ def apply(fs=False, new_session=False):
         _JS.replace("__SCROLL__", "true" if new_session else "false")
         .replace("__STICKY__", "true" if STICKY_TABS else "false")
         .replace("__TOPBTN__", "true" if TOP_BUTTON else "false")
+        .replace("__FAB__", "true" if NEW_CHAT_FAB else "false")
     )
     components.html(js, height=0)

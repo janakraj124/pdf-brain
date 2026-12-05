@@ -101,18 +101,18 @@ html, body { overflow-x: hidden; }
 }
 
 @media (max-width: 640px) {
-  div[data-testid="stHorizontalBlock"]:has(.st-key-dc_regen),
-  div[data-testid="stHorizontalBlock"]:has(.st-key-dc_retry),
+  div[data-testid="stHorizontalBlock"]:has(.st-key-dc_regen):not(:has(.st-key-dc_new)),
+  div[data-testid="stHorizontalBlock"]:has(.st-key-dc_retry):not(:has(.st-key-dc_new)),
   div[data-testid="stChatMessage"] div[data-testid="stHorizontalBlock"] {
     flex-wrap: nowrap !important; gap: .25rem !important;
   }
-  div[data-testid="stHorizontalBlock"]:has(.st-key-dc_regen) > div,
-  div[data-testid="stHorizontalBlock"]:has(.st-key-dc_retry) > div,
+  div[data-testid="stHorizontalBlock"]:has(.st-key-dc_regen):not(:has(.st-key-dc_new)) > div,
+  div[data-testid="stHorizontalBlock"]:has(.st-key-dc_retry):not(:has(.st-key-dc_new)) > div,
   div[data-testid="stChatMessage"] div[data-testid="stHorizontalBlock"] > div {
     min-width: 0 !important; flex: 1 1 0 !important;
   }
-  div[data-testid="stHorizontalBlock"]:has(.st-key-dc_regen) button,
-  div[data-testid="stHorizontalBlock"]:has(.st-key-dc_retry) button {
+  div[data-testid="stHorizontalBlock"]:has(.st-key-dc_regen):not(:has(.st-key-dc_new)) button,
+  div[data-testid="stHorizontalBlock"]:has(.st-key-dc_retry):not(:has(.st-key-dc_new)) button {
     font-size: .75rem !important; padding: .25rem .35rem !important;
   }
 }
