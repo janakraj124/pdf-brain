@@ -287,9 +287,9 @@ CSS = """
     background: rgba(255, 255, 255, 0.2); font-size: 0.72em; font-weight: 500;
     backdrop-filter: blur(4px); border: 1px solid rgba(255, 255, 255, 0.1);
 }
-.dc-empty { text-align: center; padding: 50px 20px; animation: messageSlide 0.4s ease-out; }
-.dc-empty h2 { color: #818cf8; font-weight: 700; margin-bottom: 8px; font-size: 1.5em; }
-.dc-empty p { color: #94a3b8; font-size: 0.95em; }
+.dc-empty { text-align: center; padding: 14px 12px 6px 12px; animation: messageSlide 0.4s ease-out; }
+.dc-empty h2 { color: #818cf8; font-weight: 700; margin-bottom: 4px; font-size: 1.15em; }
+.dc-empty p { color: #94a3b8; font-size: 0.85em; margin: 0 0 4px 0; }
 .dc-stat {
     display: flex; gap: 8px; font-size: 0.78em; color: #94a3b8;
     padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,0.04);
@@ -1184,7 +1184,7 @@ def render_chat_tab(username, lang="ne", memory_ctx=None):
             unsafe_allow_html=True,
         )
 
-        ss.dc_mode = st.radio(
+        ss.dc_mode = st.selectbox(
             tr("mode", lang),
             list(MODE_ICONS.keys()),
             format_func=lambda k: _mode_label(k, lang),
@@ -1207,16 +1207,19 @@ def render_chat_tab(username, lang="ne", memory_ctx=None):
         )
         st.toggle(f"🌐 {tr('web', lang)}", key="dc_web")
         st.toggle(f"💡 {tr('followup_toggle', lang)}", value=True, key="dc_fu")
-        st.select_slider(
-            "🔊 " + tr("listen", lang),
-            options=[0.7, 0.85, 1.0, 1.2, 1.5],
-            value=1.0,
-            key="dc_tts_rate",
-            format_func=lambda v: f"{v}×",
-        )
-        st.caption("🎙️ Gemini voice: ON" if TTS_MODEL else "🎙️ GEMINI_TTS_MODEL → .env")
+        _tb = st.tabs(["\U0001F3A8", "\U0001F9E0", "\U0001F4DA", "\U0001F4CE", "\U0001F50A"])
+        with _tb[4]:
+            st.select_slider(
+                "🔊 " + tr("listen", lang),
+                options=[0.7, 0.85, 1.0, 1.2, 1.5],
+                value=1.0,
+                key="dc_tts_rate",
+                format_func=lambda v: f"{v}×",
+            )
+            st.caption("🎙️ Gemini voice: ON" if TTS_MODEL else "🎙️ GEMINI_TTS_MODEL → .env")
 
-        with st.expander(f"🎨 {tr('image_gen', lang)}"):
+        with _tb[0]:
+            st.markdown("**\U0001F3A8 " + tr("image_gen", lang) + "**")
             st.toggle(tr("img_mode", lang), key="dc_imgmode")
             st.selectbox(
                 tr("aspect", lang),
@@ -1235,7 +1238,8 @@ def render_chat_tab(username, lang="ne", memory_ctx=None):
             st.caption(f"💡 {tr('img_tip', lang)}")
 
         facts = ss.dc_facts
-        with st.expander(f"🧠 {tr('memory', lang)} ({len(facts)})"):
+        with _tb[1]:
+            st.markdown("**\U0001F9E0 " + tr("memory", lang) + " (" + str(len(facts)) + ")" + "**")
             st.caption(
                 "Shared across all chats. Only what you save is stored. "
                 "Don't save passwords or API keys."
@@ -1273,7 +1277,8 @@ def render_chat_tab(username, lang="ne", memory_ctx=None):
                 return next((x["text"] for x in custom if x["id"] == k[2:]), "")
             return TEMPLATES[k][1]
 
-        with st.expander(f"📚 {tr('templates', lang)} ({len(tpl_opts)})"):
+        with _tb[2]:
+            st.markdown("**\U0001F4DA " + tr("templates", lang) + " (" + str(len(tpl_opts)) + ")" + "**")
             sel_t = st.selectbox(
                 tr("templates", lang),
                 tpl_opts,
@@ -1330,7 +1335,8 @@ def render_chat_tab(username, lang="ne", memory_ctx=None):
         if cur_chat:
             for pm_ in reversed(cur_chat["messages"]):
                 all_files.extend(pm_.get("files") or [])
-        with st.expander(f"📎 {tr('files_title', lang)} ({len(all_files)})"):
+        with _tb[3]:
+            st.markdown("**\U0001F4CE " + tr("files_title", lang) + " (" + str(len(all_files)) + ")" + "**")
             if not all_files:
                 st.caption(tr("no_files", lang))
             for fi, pf in enumerate(all_files[:12]):
@@ -1473,7 +1479,7 @@ def render_chat_tab(username, lang="ne", memory_ctx=None):
             unsafe_allow_html=True,
         )
 
-        container = st.container(height=500)
+        container = st.container(height=ss.get("fs_h", 497)) if msgs else st.container()
         bar = st.container()
         text, atts = _read_input(tr("input_ph", lang))
 
@@ -1555,7 +1561,7 @@ def render_chat_tab(username, lang="ne", memory_ctx=None):
         with container:
             if not msgs:
                 st.markdown(
-                    f"""<div class="dc-empty"><div style="font-size:3.2em">💬</div>
+                    f"""<div class="dc-empty"><div style="font-size:2em">💬</div>
                     <h2>{html.escape(tr('welcome', lang))}</h2><p>{html.escape(tr('hint', lang))}</p></div>""",
                     unsafe_allow_html=True,
                 )

@@ -269,6 +269,8 @@ st.set_page_config(
 )
 import mobile_fix
 mobile_fix.apply()
+import fullscreen
+fullscreen.apply()
 
 st.markdown(
     """
@@ -5580,4 +5582,5 @@ with fcol3:
     st.caption(f"✂️ {stats_final['chunks']} {t('chunks', lang)}")
     st.caption(f"🌐 {lang.upper()}")
 st.markdown("---")
+st.markdown('<span class="fs-footer-start"></span>', unsafe_allow_html=True)
 st.caption(f"**{t('made_with', lang)}** | © 2026 PDF Brain | Powered by PDF Brain AI")
